@@ -44,9 +44,7 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
   const [searchHintIndex, setSearchHintIndex] = useState(0);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [quickAccessItems, setQuickAccessItems] = useState(QUICK_ACCESS_ITEMS);
-  const [searchDocked, setSearchDocked] = useState(false);
   const accountMenuRef = useRef(null);
-  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -55,39 +53,6 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
 
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      const isMobile = window.innerWidth <= 980;
-
-      if (!isMobile) {
-        setSearchDocked(false);
-        lastScrollYRef.current = y;
-        return;
-      }
-
-      // Mobile: once user scrolls down from top, keep search + quick access sticky.
-      // Return to normal header only near top.
-      if (y > 70) setSearchDocked(true);
-      else setSearchDocked(false);
-
-      lastScrollYRef.current = y;
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle("search-docked", searchDocked);
-    return () => document.body.classList.remove("search-docked");
-  }, [searchDocked]);
 
   useEffect(() => {
     api("/quick-access")
@@ -119,7 +84,7 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
   const locationTitle = locationLabel || (location ? `Pincode ${location}` : "Set your location");
 
   return (
-    <header className={`instaHeader ${user ? "loggedIn" : "loggedOut"} ${searchDocked ? "searchDocked" : ""}`}>
+    <header className={`instaHeader ${user ? "loggedIn" : "loggedOut"}`}>
       {!user ? (
         <div className="logoArea">
           <Link to="/" className="instaLogo" aria-label="GrowCityClub Home">

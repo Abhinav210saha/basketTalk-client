@@ -60,7 +60,7 @@ export default function BuyAgainPage() {
       <section className="grid">
         {buyAgainItems.map((p) => (
           <article className="card" key={p._id}>
-            <img src={p.image} alt={p.name} />
+            <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
             <h3>{p.name}</h3>
             <small className="qtyText">{p.quantityLabel || "1 unit"}</small>
             <p>{p.description || "Previously ordered"}</p>
