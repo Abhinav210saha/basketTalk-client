@@ -99,10 +99,19 @@ export function LocationStoreProvider({ children }) {
 
   const refreshStore = async () => {
     if (!locationPincode) return null;
-    const store = await resolveNearbyStore({ pincode: locationPincode, ...locationMeta }).catch(() => null);
-    setCurrentStore(store);
-    persistStore(store);
-    return store;
+    setResolvingStore(true);
+    try {
+      const store = await resolveNearbyStore({ pincode: locationPincode, ...locationMeta });
+      setCurrentStore(store);
+      persistStore(store);
+      return store;
+    } catch {
+      setCurrentStore(null);
+      persistStore(null);
+      return null;
+    } finally {
+      setResolvingStore(false);
+    }
   };
 
   const resetLocation = () => {

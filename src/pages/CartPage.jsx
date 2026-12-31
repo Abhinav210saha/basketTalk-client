@@ -59,7 +59,7 @@ const ACTIVE_ORDER_HINT_TS_KEY = "gcc_active_order_hint_ts";
 
 export default function CartPage() {
   const { fetchByLocation } = useStoreProducts();
-  const { currentStore, locationPincode, locationMeta, setLocationAndResolveStore } = useLocationStore();
+  const { currentStore, locationPincode, locationMeta, setLocationAndResolveStore, refreshStore, resolvingStore } = useLocationStore();
   const { cart, total, clearCart, increaseQty, decreaseQty, removeFromCart, setCartItemsForStore } = useCart();
   const { user } = useAuth();
   const { success, error: toastError, info } = useToast();
@@ -69,6 +69,18 @@ export default function CartPage() {
   const [deliveryType, setDeliveryType] = useState("instant");
   const [scheduledFor, setScheduledFor] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const selectedPaymentMode = ["both", "cod", "online"].includes(currentStore?.paymentMode) ? currentStore.paymentMode : "both";
+  const allowedPaymentMethods = selectedPaymentMode === "both" ? ["cod", "online"] : [selectedPaymentMode];
+
+  useEffect(() => {
+    if (!allowedPaymentMethods.includes(paymentMethod)) {
+      setPaymentMethod(allowedPaymentMethods[0] || "cod");
+    }
+  }, [paymentMethod, selectedPaymentMode]);
+
+  useEffect(() => {
+    refreshStore().catch(() => {});
+  }, []);
   const [loading, setLoading] = useState(false);
   const [syncingAddress, setSyncingAddress] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -539,8 +551,8 @@ export default function CartPage() {
         <div className="paymentChoice">
           <label>Payment method
             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-              <option value="cod">Cash on Delivery</option>
-              <option value="online">Online Payment (Razorpay)</option>
+              {allowedPaymentMethods.includes("cod") ? <option value="cod">Cash on Delivery</option> : null}
+              {allowedPaymentMethods.includes("online") ? <option value="online">Online Payment (Razorpay)</option> : null}
             </select>
           </label>
         </div>
@@ -550,7 +562,7 @@ export default function CartPage() {
             <small>To Pay</small>
             <strong>Rs {grandTotal.toFixed(2)}</strong>
           </div>
-          <button onClick={placeOrder} disabled={loading || syncingAddress || !cart.length || !addresses.length}>
+          <button onClick={placeOrder} disabled={loading || syncingAddress || resolvingStore || !allowedPaymentMethods.includes(paymentMethod) || !cart.length || !addresses.length}>
             {loading ? "Processing..." : paymentMethod === "online" ? `Pay Now Rs ${grandTotal.toFixed(2)}` : "Place Order"}
           </button>
         </div>
