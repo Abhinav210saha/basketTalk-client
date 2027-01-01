@@ -16,7 +16,7 @@ const pickRandom = (items, limit = 20) => {
 export default function SearchPage() {
   const { fetchByLocation } = useStoreProducts();
   const { currentStore } = useLocationStore();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState([]);
   const [randomProducts, setRandomProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,22 +47,7 @@ export default function SearchPage() {
 
   return (
     <main className="container">
-      <section className="searchPageHead">
-        <div className="searchPageInputWrap">
-          <input
-            autoFocus
-            value={query}
-            placeholder="Search products like Milk, Rice, Fruits..."
-            onChange={(e) => {
-              const value = e.target.value;
-              if (!value.trim()) {
-                setSearchParams({});
-              } else {
-                setSearchParams({ q: value });
-              }
-            }}
-          />
-        </div>
+      <section className="searchPageHead searchPageSummary">
         <p>{q ? `Showing results for "${query}"` : "Showing random products from all categories"}</p>
       </section>
 

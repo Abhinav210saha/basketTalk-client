@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/api";
 import CartActionControl from "../components/CartActionControl";
@@ -324,11 +324,11 @@ export default function HomePage() {
         </>
       ) : (
         <>
-          <section className="sectionHead">
+          <section className="sectionHead topPicksHeading">
             <h2>Top picks for you</h2>
           </section>
 
-          <section className="grid">
+          <section className="grid topPicksGrid">
             {topPicks.map((p) => (
               <article className="card" key={p._id}>
                 <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
@@ -360,7 +360,65 @@ export default function HomePage() {
         </>
       )}
 
-      <section className="freshSection">
+      {!query ? (
+        <section className="mobileCategoryOverview" aria-label="Shop by category">
+          {[
+            { title: "Fresh", items: FRESH_ITEMS, basePath: "/fresh" },
+            { title: "Grocery & Kitchen", items: GROCERY_ITEMS, basePath: "/grocery" },
+            { title: "Snacks & Drinks", items: SNACKS_ITEMS, basePath: "/snacks" }
+          ].map((group, groupIndex) => (
+            <Fragment key={group.title}>
+            <section className="mobileCategoryGroup">
+              <h2>{group.title}</h2>
+              <div className="mobileCategoryGrid">
+                {group.items.map((item) => (
+                  <Link to={`${group.basePath}/${item.slug}`} className="mobileCategoryTile" key={item.slug}>
+                    <img
+                      src={categoryImageBySlug[item.slug] || item.image}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        if (event.currentTarget.src !== item.image) event.currentTarget.src = item.image;
+                      }}
+                    />
+                    <span>{item.title}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+            {groupIndex === 1 && scrollerBanners.length ? (
+              <section className="mobileCategoryPromo" aria-label="Featured offer">
+                <div className="scrollerCarouselWrap">
+                  <div
+                    className="scrollerCarouselTrack"
+                    style={{ transform: `translateX(-${activeScrollerIndex * 100}%)` }}
+                  >
+                    {scrollerBanners.map((banner) => (
+                      <article
+                        key={`mobile_feature_${banner._id}`}
+                        className="scrollerBannerCard"
+                        style={{
+                          backgroundImage: `linear-gradient(102deg, rgba(14, 28, 71, 0.74), rgba(14, 28, 71, 0.2) 56%, rgba(14, 28, 71, 0.03) 100%), url(${banner.image})`
+                        }}
+                      >
+                        <div className="scrollerBannerContent">
+                          {banner.title ? <h3>{banner.title}</h3> : null}
+                          {banner.subtitle ? <p>{banner.subtitle}</p> : null}
+                          {banner.ctaText ? <a className="scrollerBannerBtn" href={banner.ctaLink || "/"}>{banner.ctaText}</a> : null}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            ) : null}
+            </Fragment>
+          ))}
+        </section>
+      ) : null}
+
+      <section className="freshSection legacyMobileCategorySection">
         <h2>Fresh Items</h2>
         <div className="freshGrid">
           {FRESH_ITEMS.map((item) => (
@@ -378,7 +436,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="freshSection">
+      <section className="freshSection legacyMobileCategorySection">
         <h2>Grocery & Kitchen</h2>
         <div className="freshGrid">
           {GROCERY_ITEMS.map((item) => (
@@ -446,7 +504,7 @@ export default function HomePage() {
         ) : null}
       </section>
 
-      <section className="freshSection">
+      <section className="freshSection legacyMobileCategorySection">
         <h2>Snacks & Drinks</h2>
         <div className="freshGrid">
           {SNACKS_ITEMS.map((item) => (

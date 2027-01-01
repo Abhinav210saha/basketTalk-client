@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -7,12 +7,12 @@ import { api } from "../services/api";
 
 const SEARCH_HINTS = ["Rice", "Fruits", "Milk", "Snacks", "Cold Drinks", "Dal", "Vegetables"];
 const QUICK_ACCESS_ITEMS = [
-  { ctaLink: "/search", title: "All", icon: "🛍" },
-  { ctaLink: "/quick/fresh", title: "Fresh", icon: "🍉" },
-  { ctaLink: "/quick/milk-bread", title: "Milk&Bread", icon: "🥛" },
-  { ctaLink: "/quick/groceries", title: "Groceries", icon: "🧺" },
-  { ctaLink: "/quick/sips-bites", title: "Sips&Bites", icon: "🥤" },
-  { ctaLink: "/quick/snacks", title: "Snacks", icon: "🍿" }
+  { ctaLink: "/search", title: "All", icon: "\uD83D\uDED2" },
+  { ctaLink: "/quick/fresh", title: "Fresh", icon: "\uD83C\uDF49" },
+  { ctaLink: "/quick/milk-bread", title: "Milk&Bread", icon: "\uD83E\uDD5B" },
+  { ctaLink: "/quick/groceries", title: "Groceries", icon: "\uD83E\uDDFA" },
+  { ctaLink: "/quick/sips-bites", title: "Sips&Bites", icon: "\uD83E\uDD64" },
+  { ctaLink: "/quick/snacks", title: "Snacks", icon: "\uD83C\uDF7F" }
 ];
 
 const SearchIcon = () => (
@@ -41,9 +41,12 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
   const { totalItems } = useCart();
   const navigate = useNavigate();
   const route = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [searchHintIndex, setSearchHintIndex] = useState(0);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [quickAccessItems, setQuickAccessItems] = useState(QUICK_ACCESS_ITEMS);
+  const [showStickySearch, setShowStickySearch] = useState(false);
+  const stickyVisibleRef = useRef(false);
   const accountMenuRef = useRef(null);
 
   useEffect(() => {
@@ -67,6 +70,27 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
   }, []);
 
   useEffect(() => {
+    const updateStickyVisibility = () => {
+      const isMobile = window.matchMedia("(max-width: 980px)").matches;
+      const shouldShow = isMobile && (stickyVisibleRef.current
+        ? window.scrollY >= 90
+        : window.scrollY > 180);
+      if (shouldShow !== stickyVisibleRef.current) {
+        stickyVisibleRef.current = shouldShow;
+        setShowStickySearch(shouldShow);
+      }
+    };
+
+    window.addEventListener("scroll", updateStickyVisibility, { passive: true });
+    window.addEventListener("resize", updateStickyVisibility, { passive: true });
+    updateStickyVisibility();
+    return () => {
+      window.removeEventListener("scroll", updateStickyVisibility);
+      window.removeEventListener("resize", updateStickyVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
     const closeOnOutsideClick = (event) => {
       if (!accountMenuRef.current) return;
       if (!accountMenuRef.current.contains(event.target)) setAccountMenuOpen(false);
@@ -82,8 +106,22 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
   );
 
   const locationTitle = locationLabel || (location ? `Pincode ${location}` : "Set your location");
+  const searchValue = route.pathname === "/search" ? searchParams.get("q") || "" : "";
+
+  const updateSearch = (value) => {
+    if (route.pathname !== "/search") {
+      navigate(value.trim() ? `/search?q=${encodeURIComponent(value)}` : "/search");
+      return;
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    if (value.trim()) nextParams.set("q", value);
+    else nextParams.delete("q");
+    setSearchParams(nextParams, { replace: true });
+  };
 
   return (
+    <>
     <header className={`instaHeader ${user ? "loggedIn" : "loggedOut"}`}>
       {!user ? (
         <div className="logoArea">
@@ -102,11 +140,12 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
       <div className="searchArea">
         <div className="searchInputWrap">
           <input
-            readOnly
+            type="search"
+            value={searchValue}
             placeholder={searchPlaceholder}
             aria-label="Search products"
-            onFocus={() => navigate("/search")}
-            onClick={() => navigate("/search")}
+            onFocus={() => { if (route.pathname !== "/search") navigate("/search"); }}
+            onChange={(event) => updateSearch(event.target.value)}
           />
           <SearchIcon />
         </div>
@@ -158,7 +197,7 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
         {quickAccessItems.map((item, index) => {
           const to = item.ctaLink || "/";
           const label = item.title || item.label || "Quick";
-          const icon = item.icon || "🛍";
+          const icon = item.icon || "\uD83D\uDED2";
           const isActive = index === 0
             ? route.pathname === "/" || route.pathname === "/search"
             : route.pathname === to || route.pathname.startsWith(`${to}/`);
@@ -171,5 +210,37 @@ export default function Header({ location, serviceable, locationLabel, onOpenLoc
         })}
       </nav>
     </header>
+    {showStickySearch ? (
+      <div className="mobileStickySearchQuick" aria-label="Search and quick access">
+        <div className="searchInputWrap">
+          <input
+            type="search"
+            value={searchValue}
+            placeholder={searchPlaceholder}
+            aria-label="Search products"
+            onFocus={() => { if (route.pathname !== "/search") navigate("/search"); }}
+            onChange={(event) => updateSearch(event.target.value)}
+          />
+          <SearchIcon />
+        </div>
+        <nav className="quickAccessBar" aria-label="Quick access categories">
+          {quickAccessItems.map((item, index) => {
+            const to = item.ctaLink || "/";
+            const label = item.title || item.label || "Quick";
+            const icon = item.icon || "\uD83D\uDED2";
+            const isActive = index === 0
+              ? route.pathname === "/" || route.pathname === "/search"
+              : route.pathname === to || route.pathname.startsWith(`${to}/`);
+            return (
+              <Link key={`sticky_${to}_${index}`} to={to} className={`quickAccessItem ${isActive ? "active" : ""}`}>
+                <span className="quickAccessIcon" aria-hidden="true">{icon}</span>
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    ) : null}
+    </>
   );
 }

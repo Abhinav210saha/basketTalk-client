@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "./components/Header";
 import LocationModal from "./components/LocationModal";
 import MobileBottomNav from "./components/MobileBottomNav";
@@ -34,6 +34,45 @@ function ProtectedRoute({ children }) {
   if (loading) return <main className="center"><p>Loading...</p></main>;
   if (!user) return <Navigate to="/login" replace />;
   return children;
+}
+
+
+function BackToTopButton() {
+  const [visible, setVisible] = useState(false);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY < 320) setVisible(false);
+      else if (currentY > lastScrollYRef.current + 2) setVisible(true);
+      else if (currentY < lastScrollYRef.current - 2) setVisible(false);
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      className="backToTopButton"
+      aria-label="Back to top"
+      title="Back to top"
+      onClick={() => {
+        setVisible(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
 }
 
 function AppShell() {
@@ -259,6 +298,7 @@ function AppShell() {
       <HomeActiveOrderPill />
       <Footer />
       <MobileBottomNav />
+      <BackToTopButton />
     </BrowserRouter>
   );
 }

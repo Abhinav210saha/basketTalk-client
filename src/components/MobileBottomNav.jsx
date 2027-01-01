@@ -24,10 +24,20 @@ const IconCart = () => (
   </svg>
 );
 
+const IconCategories = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="4" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <rect x="14" y="4" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <rect x="4" y="14" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <rect x="14" y="14" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+  </svg>
+);
+
 const items = [
   { to: "/", icon: IconHome, label: "Home" },
-  { to: "/buy-again", icon: IconRepeat, label: "Buy Again" },
-  { to: "/cart", icon: IconCart, label: "Cart" }
+  { to: "/categories", icon: IconCategories, label: "Categories" },
+  { to: "/cart", icon: IconCart, label: "Cart" },
+  { to: "/buy-again", icon: IconRepeat, label: "Order Again" }
 ];
 
 export default function MobileBottomNav() {
