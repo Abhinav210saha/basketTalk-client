@@ -2307,3 +2307,14 @@ body.cart-header-hidden {
     font-size: 0.85rem;
   }
 }
+
+.accountSettings { display: grid; gap: 16px; max-width: 680px; }
+.settingsCard { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+.settingsCard h3 { margin: 0 0 8px; }
+.settingsCard > p { color: #64748b; margin: 0 0 14px; line-height: 1.5; }
+.settingsForm { display: grid; gap: 12px; max-width: 480px; }
+.settingsForm label { display: grid; gap: 6px; font-weight: 600; }
+.settingsForm input { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; }
+.settingsForm button { justify-self: start; }
+.deleteAccountCard { border-color: #fecaca; background: #fffafa; }
+.successText { color: #15803d; }

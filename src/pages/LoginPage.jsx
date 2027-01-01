@@ -43,6 +43,7 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <button type="submit">Login</button>
+        <p className="switchText"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="switchText">
           New user? <Link to="/register">Create account</Link>
         </p>

@@ -63,7 +63,8 @@ export default function AccountPage() {
   const { setLocationAndResolveStore, currentStore } = useLocationStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const initialTab = searchParams.get("tab") === "addresses" ? "addresses" : "orders";
+  const requestedTab = searchParams.get("tab");
+  const initialTab = ["orders", "addresses", "settings"].includes(requestedTab) ? requestedTab : "orders";
   const [activeTab, setActiveTab] = useState(initialTab);
   const [orders, setOrders] = useState([]);
   const [addresses, setAddresses] = useState([]);
@@ -72,6 +73,13 @@ export default function AccountPage() {
   const [ratingOrder, setRatingOrder] = useState(null);
   const [ratingDrafts, setRatingDrafts] = useState({});
   const [submittingRatings, setSubmittingRatings] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const migrateLegacyLocalAddresses = async (serverAddresses = []) => {
     if (Array.isArray(serverAddresses) && serverAddresses.length) return serverAddresses;
@@ -128,7 +136,8 @@ export default function AccountPage() {
   };
 
   useEffect(() => {
-    const tab = searchParams.get("tab") === "addresses" ? "addresses" : "orders";
+    const requested = searchParams.get("tab");
+    const tab = ["orders", "addresses", "settings"].includes(requested) ? requested : "orders";
     setActiveTab(tab);
   }, [searchParams]);
 
@@ -144,6 +153,37 @@ export default function AccountPage() {
 
   const switchTab = (tab) => {
     setSearchParams({ tab });
+  };
+
+  const changePassword = async (event) => {
+    event.preventDefault();
+    if (newPassword !== confirmNewPassword) { error("New passwords do not match"); return; }
+    setSavingPassword(true);
+    try {
+      const result = await api("/auth/password", {
+        method: "PUT",
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      success(result.message || "Password changed");
+      setCurrentPassword(""); setNewPassword(""); setConfirmNewPassword("");
+    } catch (err) { error(err.message || "Could not change password"); }
+    finally { setSavingPassword(false); }
+  };
+
+  const deleteAccount = async (event) => {
+    event.preventDefault();
+    if (deleteConfirmation !== "DELETE") { error("Type DELETE to confirm"); return; }
+    setDeletingAccount(true);
+    try {
+      const result = await api("/auth/account", {
+        method: "DELETE",
+        body: JSON.stringify({ password: deletePassword, confirmation: deleteConfirmation })
+      });
+      logout();
+      success(result.message || "Account deleted");
+      navigate("/");
+    } catch (err) { error(err.message || "Could not delete account"); }
+    finally { setDeletingAccount(false); }
   };
 
   const saveAddress = () => {
@@ -350,6 +390,7 @@ export default function AccountPage() {
         <aside className="accountSide">
           <button className={activeTab === "orders" ? "active" : ""} onClick={() => switchTab("orders")}>Orders</button>
           <button className={activeTab === "addresses" ? "active" : ""} onClick={() => switchTab("addresses")}>Address</button>
+          <button className={activeTab === "settings" ? "active" : ""} onClick={() => switchTab("settings")}>Settings</button>
           <button onClick={doLogout}>Logout</button>
         </aside>
 
@@ -407,6 +448,30 @@ export default function AccountPage() {
                 })}
               </div>
             </>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="accountSettings">
+              <section className="settingsCard">
+                <h3>Change password</h3>
+                <form className="settingsForm" onSubmit={changePassword}>
+                  <label>Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
+                  <label>New password<input type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required /></label>
+                  <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} required /></label>
+                  <button type="submit" disabled={savingPassword}>{savingPassword ? "Saving..." : "Change password"}</button>
+                </form>
+              </section>
+
+              <section className="settingsCard deleteAccountCard">
+                <h3>Delete account</h3>
+                <p>We will remove your personal profile details and saved addresses. Past order and rating records will remain with your profile anonymized for store records.</p>
+                <form className="settingsForm" onSubmit={deleteAccount}>
+                  <label>Current password<input type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required /></label>
+                  <label>Type DELETE to confirm<input value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} autoComplete="off" required /></label>
+                  <button type="submit" className="dangerBtn" disabled={deletingAccount || deleteConfirmation !== "DELETE"}>{deletingAccount ? "Deleting..." : "Delete my account"}</button>
+                </form>
+              </section>
+            </div>
           )}
 
           {activeTab === "addresses" && (

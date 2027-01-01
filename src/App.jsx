@@ -7,6 +7,7 @@ import Footer from "./components/Footer";
 import HomeActiveOrderPill from "./components/HomeActiveOrderPill";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
+import PasswordRecoveryPage from "./pages/PasswordRecoveryPage";
 import RegisterPage from "./pages/RegisterPage";
 import CartPage from "./pages/CartPage";
 import OrdersPage from "./pages/OrdersPage";
@@ -246,6 +247,8 @@ function AppShell() {
         <Route path="/cafe" element={<Navigate to="/cart" replace />} />
         <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
+        <Route path="/reset-password" element={<PasswordRecoveryPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
         <Route path="/active-order" element={<ProtectedRoute><ActiveOrderPage /></ProtectedRoute>} />
